@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rowing Performance Platform</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+background:#f5f5f5;
+}
+
+nav{
+background:#111;
+color:white;
+padding:15px;
+display:flex;
+gap:20px;
+}
+
+nav button{
+background:none;
+border:none;
+color:white;
+font-size:16px;
+cursor:pointer;
+}
+
+section{
+display:none;
+padding:40px;
+}
+
+.active{
+display:block;
+}
+
+.card{
+background:white;
+padding:20px;
+margin:10px;
+border-radius:8px;
+box-shadow:0 2px 6px rgba(0,0,0,0.1);
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<nav>
+
+<button onclick="showPage('dashboard')">Dashboard</button>
+<button onclick="showPage('erg')">Erg Analysis</button>
+<button onclick="showPage('video')">Video</button>
+<button onclick="showPage('training')">Training</button>
+<button onclick="showPage('compare')">Compare</button>
+
+</nav>
+
+<!-- DASHBOARD -->
+
+<section id="dashboard" class="active">
+
+<h1>Rowing Performance Dashboard</h1>
+
+<div class="grid">
+
+<div class="card">
+<h3>Power</h3>
+<p>340 W</p>
+</div>
+
+<div class="card">
+<h3>Split</h3>
+<p>1:46</p>
+</div>
+
+<div class="card">
+<h3>Progress</h3>
+<p>+3%</p>
+</div>
+
+</div>
+
+<canvas id="powerChart" width="400"></canvas>
+
+</section>
+
+<!-- ERG ANALYSIS -->
+
+<section id="erg">
+
+<h1>Ergometer Analysis</h1>
+
+<input type="file" id="ergFile">
+
+<p id="ergOutput"></p>
+
+</section>
+
+<!-- VIDEO -->
+
+<section id="video">
+
+<h1>Stroke Video Analysis</h1>
+
+<input type="file" id="videoInput">
+
+<br><br>
+
+<video id="videoPlayer" controls width="400"></video>
+
+</section>
+
+<!-- TRAINING -->
+
+<section id="training">
+
+<h1>Training Generator</h1>
+
+<label>Days until race:</label>
+
+<input id="daysInput" type="number">
+
+<button onclick="generateTraining()">Generate</button>
+
+<ul id="trainingPlan"></ul>
+
+</section>
+
+<!-- COMPARISON -->
+
+<section id="compare">
+
+<h1>Performance Comparison</h1>
+
+<label>Your 2k time (seconds)</label>
+
+<input id="athleteTime">
+
+<button onclick="compare()">Compare</button>
+
+<p id="compareResult"></p>
+
+</section>
+
+<script>
+
+function showPage(id){
+
+document.querySelectorAll("section").forEach(s=>{
+
+s.classList.remove("active")
+
+})
+
+document.getElementById(id).classList.add("active")
+
+}
+
+const ctx=document.getElementById("powerChart")
+
+new Chart(ctx,{
+
+type:"line",
+
+data:{
+
+labels:["Mon","Tue","Wed","Thu","Fri"],
+
+datasets:[{
+
+label:"Power",
+
+data:[310,320,335,330,340],
+
+borderWidth:2
+
+}]
+
+}
+
+})
+
+document.getElementById("videoInput").onchange=function(e){
+
+const file=e.target.files[0]
+
+const url=URL.createObjectURL(file)
+
+document.getElementById("videoPlayer").src=url
+
+}
+
+document.getElementById("ergFile").onchange=function(e){
+
+const file=e.target.files[0]
+
+const reader=new FileReader()
+
+reader.onload=function(event){
+
+document.getElementById("ergOutput").innerText=
+event.target.result.substring(0,500)
+
+}
+
+reader.readAsText(file)
+
+}
+
+function generateTraining(){
+
+const days=document.getElementById("daysInput").value
+
+let plan=[]
+
+if(days>30){
+
+plan=[
+"UT2 long session",
+"Strength gym",
+"Threshold intervals"
+]
+
+}else{
+
+plan=[
+"Race pace intervals",
+"Short power pieces",
+"Taper session"
+]
+
+}
+
+const list=document.getElementById("trainingPlan")
+
+list.innerHTML=""
+
+plan.forEach(p=>{
+
+const li=document.createElement("li")
+
+li.innerText=p
+
+list.appendChild(li)
+
+})
+
+}
+
+function compare(){
+
+const athlete=document.getElementById("athleteTime").value
+
+const wr=364
+
+const percent=(wr/athlete*100).toFixed(1)
+
+document.getElementById("compareResult").innerText=
+"You are "+percent+"% of world record pace"
+
+}
+
+</script>
+
+</body>
+</html>
